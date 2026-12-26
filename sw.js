@@ -77,12 +77,12 @@ async function navigationRequest(request, url) {
     return fetch(request);
   }
 
-  const user = isPrivate ? await getActiveUser() : 'guest';
-  if (isPrivate && !/^student-[a-zA-Z0-9_-]+$/.test(user)) {
+  const user = await getActiveUser();
+  if (user === 'disabled' || (isPrivate && !/^student-[a-zA-Z0-9_-]+$/.test(user))) {
     try { return await fetch(request); } catch (_) { return offlineDocument(); }
   }
 
-  const cacheName = isPrivate ? PRIVATE_PREFIX + user : PUBLIC_CACHE;
+  const cacheName = user === 'guest' ? PUBLIC_CACHE : PRIVATE_PREFIX + user;
   const cache = await caches.open(cacheName);
   try {
     const response = await fetch(request);
@@ -112,7 +112,7 @@ self.addEventListener('message', event => {
   const data = event.data || {};
   if (data.type === 'SET_USER') {
     const key = typeof data.key === 'string' ? data.key : '';
-    if (key === 'guest' || /^student-[a-zA-Z0-9_-]+$/.test(key)) {
+    if (key === 'guest' || key === 'disabled' || /^student-[a-zA-Z0-9_-]+$/.test(key)) {
       event.waitUntil(setActiveUser(key));
     }
   } else if (data.type === 'CLEAR_USER') {
