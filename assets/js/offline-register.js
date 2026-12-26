@@ -22,7 +22,7 @@
 
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function () {
-      return postToWorker({ type: 'SET_USER', key: userKey === 'disabled' ? 'guest' : userKey });
+      return postToWorker({ type: 'SET_USER', key: userKey });
     }).catch(function () {});
   });
 
