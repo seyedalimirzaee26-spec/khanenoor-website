@@ -126,9 +126,26 @@ self.addEventListener('message', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Purge the current student's cached pages after a successful server-side logout.
+  if (request.method === 'POST' && url.pathname === '/logout') {
+    event.respondWith((async () => {
+      const user = await getActiveUser();
+      const response = await fetch(request);
+      if (response.ok || response.redirected) {
+        if (/^student-[a-zA-Z0-9_-]+$/.test(user)) {
+          await caches.delete(PRIVATE_PREFIX + user);
+        }
+        await setActiveUser('guest');
+      }
+      return response;
+    })());
+    return;
+  }
+
+  if (request.method !== 'GET') return;
   if (request.mode === 'navigate') {
     event.respondWith(navigationRequest(request, url));
     return;
