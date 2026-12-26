@@ -32,4 +32,6 @@ jobs:
           grep -q "PRIVATE_PREFIX + user" sw.js
           grep -q "CLEAR_USER" sw.js
           grep -q "payment" sw.js
+          grep -q "cacheCurrentPage" sw.js
+          grep -q "url: location.href" assets/js/offline-register.js
           test -s offline.html
