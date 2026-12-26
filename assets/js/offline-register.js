@@ -10,8 +10,12 @@
   }
 
   function postToWorker(message) {
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage(message);
+      return Promise.resolve();
+    }
     return navigator.serviceWorker.ready.then(function (registration) {
-      var worker = navigator.serviceWorker.controller || registration.active;
+      var worker = registration.active;
       if (worker) worker.postMessage(message);
     }).catch(function () {});
   }
