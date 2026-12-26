@@ -22,7 +22,7 @@
 
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function () {
-      return postToWorker({ type: 'SET_USER', key: userKey });
+      return postToWorker({ type: 'SET_USER', key: userKey, url: location.href });
     }).catch(function () {});
   });
 
