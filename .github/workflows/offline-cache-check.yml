@@ -1,0 +1,37 @@
+name: Offline cache checks
+
+on:
+  pull_request:
+    paths:
+      - 'sw.js'
+      - 'offline.html'
+      - 'assets/js/offline-register.js'
+      - 'OFFLINE-CACHE-SETUP.md'
+      - '.github/workflows/offline-cache-check.yml'
+  push:
+    branches:
+      - feature/persistent-offline-cache
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check JavaScript syntax
+        run: |
+          node --check sw.js
+          node --check assets/js/offline-register.js
+      - name: Check offline safety boundaries
+        run: |
+          grep -q "request.method !== 'GET'" sw.js
+          grep -q "PRIVATE_PREFIX + user" sw.js
+          grep -q "CLEAR_USER" sw.js
+          grep -q "payment" sw.js
+          grep -q "cacheCurrentPage" sw.js
+          grep -q "url: location.href" assets/js/offline-register.js
+          test -s offline.html

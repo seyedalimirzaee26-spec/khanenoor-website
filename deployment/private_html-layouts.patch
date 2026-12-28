@@ -1,0 +1,54 @@
+--- a/app/Views/layouts/public.php
++++ b/app/Views/layouts/public.php
+@@ -49,7 +49,7 @@
+   <link rel="stylesheet" href="<?= asset('css/morph.css') ?>">
+   <script src="<?= asset('js/morph.js') ?>" defer blocking="render"></script>
+ </head>
+-<body class="is-public<?= is_impersonating() ? ' has-impersonation' : '' ?>">
++<body class="is-public<?= is_impersonating() ? ' has-impersonation' : '' ?>" data-offline-user="<?= (($offlineUser = auth_user()) === null) ? 'guest' : ((($offlineUser['role'] ?? '') === 'student') ? e('student-' . (string) ($offlineUser['id'] ?? '')) : 'disabled') ?>">
+   <?php if (current_path() === '/'): ?><?= partial('partials/intro') ?><?php endif; ?>
+   <?= partial('partials/impersonation-bar') ?>
+   <?= partial('partials/site-header') ?>
+@@ -61,5 +61,6 @@
+   <script src="<?= asset('js/app.js') ?>" defer></script>
+   <script src="<?= asset('js/cursor.js') ?>" defer></script>
+   <script src="<?= asset('js/motion.js') ?>" defer></script>
++  <script src="<?= asset('js/offline-register.js') ?>" defer></script>
+ </body>
+ </html>
+--- a/app/Views/layouts/auth.php
++++ b/app/Views/layouts/auth.php
+@@ -14,7 +14,7 @@
+   <link rel="stylesheet" href="<?= asset('css/morph.css') ?>">
+   <script src="<?= asset('js/morph.js') ?>" defer blocking="render"></script>
+ </head>
+-<body>
++<body data-offline-user="guest">
+   <div class="auth-page">
+     <aside class="auth-side">
+       <?= partial('partials/brand', ['variant' => 'light', 'size' => 'lg']) ?>
+@@ -38,5 +38,6 @@
+   </div>
+   <script src="<?= asset('js/app.js') ?>" defer></script>
+   <script src="<?= asset('js/cursor.js') ?>" defer></script>
++  <script src="<?= asset('js/offline-register.js') ?>" defer></script>
+ </body>
+ </html>
+--- a/app/Views/layouts/panel.php
++++ b/app/Views/layouts/panel.php
+@@ -23,7 +23,7 @@
+   <script src="<?= asset('js/morph.js') ?>" defer blocking="render"></script>
+   <?php if ($spotlight): ?><link rel="stylesheet" href="<?= asset('css/spotlight.css') ?>"><?php endif; ?>
+ </head>
+-<body class="panel-body<?= is_impersonating() ? ' has-impersonation' : '' ?>">
++<body class="panel-body<?= is_impersonating() ? ' has-impersonation' : '' ?>" data-offline-user="<?= ($user['role'] ?? '') === 'student' ? e('student-' . (string) ($user['id'] ?? '')) : 'disabled' ?>">
+   <?= partial('partials/impersonation-bar') ?>
+   <header class="panel-topbar">
+     <div class="container panel-topbar__inner">
+@@ -61,5 +61,6 @@
+     <?= partial('partials/spotlight', ['cards' => $spotlight]) ?>
+     <script src="<?= asset('js/spotlight.js') ?>" defer></script>
+   <?php endif; ?>
++  <script src="<?= asset('js/offline-register.js') ?>" defer></script>
+ </body>
+ </html>
